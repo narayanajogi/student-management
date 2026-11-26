@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Management System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f0f2f5;padding:15px}
+.box{background:white;padding:15px;border-radius:10px;max-width:500px;margin:auto;box-shadow:0 0 10px #ccc}
+h2{text-align:center;color:#1a73e8}
+input{width:95%;padding:10px;margin:5px 0;border:1px solid #ccc;border-radius:5px}
+button{width:100%;padding:12px;background:#1a73e8;color:white;border:none;border-radius:5px;margin-top:10px;font-size:16px}
+table{width:100%;margin-top:15px;border-collapse:collapse}
+th,td{border:1px solid #ddd;padding:8px;text-align:center;font-size:14px}
+th{background:#1a73e8;color:white}
+.del{background:red;color:white;border:none;padding:5px 8px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🎓 Student Management System</h2>
+<p style="text-align:center">By Narayana Jogi</p>
+<input id="name" placeholder="Student Name">
+<input id="roll" placeholder="Roll No">
+<input id="course" placeholder="Course / Class">
+<input id="marks" placeholder="Marks" type="number">
+<button onclick="addStudent()">Add Student</button>
+<input id="search" placeholder="🔍 Search by Name or Roll No" onkeyup="showStudents()">
+<table>
+<tr><th>Name</th><th>Roll</th><th>Course</th><th>Marks</th><th>Action</th></tr>
+<tbody id="list"></tbody>
+</table>
+<p id="count"></p>
+</div>
+
+<script>
+let students = JSON.parse(localStorage.getItem("students")||"[]");
+function addStudent(){
+ let n=document.getElementById("name").value;
+ let r=document.getElementById("roll").value;
+ let c=document.getElementById("course").value;
+ let m=document.getElementById("marks").value;
+ if(!n||!r){alert("Please enter Name and Roll No");return;}
+ students.push({name:n,roll:r,course:c,marks:m});
+ localStorage.setItem("students",JSON.stringify(students));
+ document.getElementById("name").value="";
+ document.getElementById("roll").value="";
+ document.getElementById("course").value="";
+ document.getElementById("marks").value="";
+ showStudents();
+}
+function deleteStudent(i){
+ students.splice(i,1);
+ localStorage.setItem("students",JSON.stringify(students));
+ showStudents();
+}
+function showStudents(){
+ let s=document.getElementById("search").value.toLowerCase();
+ let html="";
+ let filtered=students.filter((st,i)=>st.name.toLowerCase().includes(s)||st.roll.includes(s));
+ filtered.forEach((st)=>{
+   let realIndex=students.indexOf(st);
+   html+=`<tr><td>${st.name}</td><td>${st.roll}</td><td>${st.course}</td><td>${st.marks}</td><td><button class="del" onclick="deleteStudent(${realIndex})">Delete</button></td></tr>`;
+ });
+ document.getElementById("list").innerHTML=html;
+ document.getElementById("count").innerHTML="Total Students: "+students.length;
+}
+showStudents();
+</script>
+</body>
+</html>
